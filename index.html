@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1a45">
+<title>Город, где сбылись мечты</title>
+<style>
+  :root {
+    --navy: #0b1a45; --navy-up: #14285f; --line: #2c4387;
+    --warm: #fff3cf; --text: #e9edfa; --soft: #b4c0e4; --gold: #ffd36b;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--navy); color: var(--text); font: 17px/1.55 var(--sans); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100svh; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: 400 clamp(1.9rem, 4.1vw, 4rem)/1.1 var(--serif); color: var(--warm); text-wrap: balance;
+    text-shadow: 0 0 30px rgba(255, 211, 107, .65), 0 1px 8px rgba(0, 0, 0, .5); }
+
+  /* Вход: тот же город, но пустой и с тёмными окнами */
+  #gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; overflow: auto;
+    background: linear-gradient(rgba(7, 14, 40, .62), rgba(7, 14, 40, .78)), url(city.webp) center / cover var(--navy);
+    transition: opacity 1.1s ease; }
+  #gate.open { opacity: 0; pointer-events: none; }
+  #gate form { width: min(100%, 27rem); text-align: center; }
+  #gate p { margin-top: 14px; }
+  .field { position: relative; margin-top: 26px; text-align: left; }
+  .field label { display: block; margin-bottom: 6px; }
+  input[type=text], input[type=password], input[type=search] { width: 100%; min-height: 50px; padding: 10px 16px;
+    border: 1px solid #7288cc; border-radius: 10px; background: rgba(7, 14, 40, .85); }
+  ::placeholder { color: var(--soft); opacity: 1; }
+  #pass { padding-right: 104px; }
+  #gate.known form > :not(h1) { display: none; }
+  #show { position: absolute; right: 4px; bottom: 4px; height: 42px; padding: 0 12px; border: 0; border-radius: 8px;
+    background: none; color: var(--gold); font-size: .9rem; }
+  .remember { display: flex; gap: 10px; align-items: center; margin-top: 14px; text-align: left; }
+  .remember input { width: 20px; height: 20px; accent-color: var(--gold); }
+  #enter { width: 100%; min-height: 52px; margin-top: 20px; border: 0; border-radius: 10px; font-weight: 600;
+    background: var(--gold); color: #2a1d00; }
+  #enter:hover { background: #ffe09a; }
+  #enter:disabled { opacity: .7; cursor: progress; }
+  #gate #error { min-height: 1.6em; margin-top: 12px; color: #ffc2c2; }
+
+  /* Город */
+  #top { position: relative; width: min(100%, calc(100svh * 1672 / 941)); margin: 0 auto; }
+  #title { position: absolute; z-index: 5; inset: 4.6% 0 auto; text-align: center; pointer-events: none; }
+  #title p { margin-top: .5em; font-size: clamp(.95rem, 1.25vw, 1.25rem); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+  #stage { position: relative; aspect-ratio: 1672 / 941; background: url(city.webp) center / 100% 100%; }
+  #city { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .who { position: absolute; padding: 0; border: 0; background: none; border-radius: 8px; }
+  .who img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 50% 100%;
+    transition: transform .18s ease-out; }
+  .who span { position: absolute; left: 50%; bottom: calc(118% + 4px); transform: translateX(-50%); padding: 5px 13px;
+    border: 2px solid var(--c); border-radius: 99px; background: #0a1230; font-size: .95rem; line-height: 1.3;
+    white-space: nowrap; visibility: hidden; pointer-events: none; }
+  .who.left span { left: 0; transform: none; }
+  .who.right span { left: auto; right: 0; transform: none; }
+  .who:focus-visible { z-index: 3; }
+  .who:focus-visible span { visibility: visible; }
+  @media (hover: hover) {
+    .who:hover { z-index: 4; }
+    .who:hover span { visibility: visible; }
+    .who:hover img { opacity: 1; transform: scale(1.18); filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 8px var(--c)); }
+  }
+
+  /* Список */
+  #list { max-width: 1240px; margin: 0 auto; padding: 44px 28px 60px; }
+  .search { max-width: 30rem; }
+  .search label { display: block; margin-bottom: 6px; }
+  #groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 40px 36px; margin-top: 36px; }
+  #groups h2 { padding-bottom: 8px; border-bottom: 2px solid var(--c); color: var(--c); font: 400 1.45rem/1.25 var(--serif); }
+  #groups ul { margin: 6px 0 0; padding: 0; list-style: none; }
+  #groups li button { display: block; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none; text-align: left; }
+  #groups li button:hover { background: var(--navy-up); }
+  #groups b { display: block; font-weight: 600; line-height: 1.35; }
+  #groups small { display: block; color: var(--soft); font-size: .92rem; line-height: 1.4; }
+  #none { margin-top: 30px; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 28px 40px; color: var(--soft); }
+  footer button { padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Карточка жителя */
+  dialog { width: min(960px, calc(100vw - 40px)); max-width: none; max-height: calc(100svh - 40px); padding: 0; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--navy); color: var(--text); }
+  dialog::backdrop { background: rgba(4, 8, 26, .78); }
+  #card { display: grid; grid-template-columns: 40% 1fr; height: min(620px, calc(100svh - 42px)); }
+  #pic { position: relative; min-height: 0; background: radial-gradient(60% 45% at 50% 88%, color-mix(in srgb, var(--c) 45%, transparent), transparent), var(--navy-up); }
+  #pic img { position: absolute; inset: 28px 22px 26px; width: calc(100% - 44px); height: calc(100% - 54px); object-fit: contain; object-position: 50% 100%; }
+  #info { display: flex; flex-direction: column; min-height: 0; padding: 40px 36px 22px; }
+  #text { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-right: 14px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  #text h2 { padding-right: 34px; color: var(--warm); font: 400 clamp(1.8rem, 3.4vw, 2.6rem)/1.12 var(--serif); }
+  #text .role { margin-top: 10px; color: var(--c); font-size: 1.2rem; font-weight: 600; }
+  #text .job { color: var(--soft); }
+  #text .story { margin-top: 20px; max-width: 62ch; }
+  #text .en { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--soft); max-width: 62ch; }
+  #nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; }
+  #nav button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; background: none; }
+  #nav button:hover { background: var(--navy-up); }
+  #close { position: absolute; z-index: 2; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--navy-up); font-size: 1.5rem; line-height: 1; }
+  #close:hover { background: var(--line); }
+
+  @media (max-width: 760px) {
+    #title { position: static; padding: 26px 20px 18px; }
+    #top { width: 100%; }
+    #pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    #pan::-webkit-scrollbar { display: none; }
+    #stage { height: min(62svh, 560px); }
+    #hint { display: block; }
+    #list { padding: 26px 20px 44px; }
+    footer { padding: 0 20px 34px; }
+    #groups { gap: 32px; }
+    dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    #card { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; height: 100dvh; }
+    #pic img { inset: 16px 16px 12px; width: calc(100% - 32px); height: calc(100% - 28px); }
+    #info { padding: 20px 20px max(16px, env(safe-area-inset-bottom)); }
+    #text h2 { padding-right: 0; }
+  }
+  @media (min-width: 761px) { #hint { display: none; } }
+  #hint { padding: 12px 20px 0; color: var(--soft); font-size: .95rem; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form>
+    <h1>Город, где сбылись мечты</h1>
+    <p>Окна зажгутся, когда вы введёте пароль. Он пришёл вместе со ссылкой.</p>
+    <div class="field">
+      <label for="pass">Пароль</label>
+      <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="error">
+      <button id="show" type="button" aria-pressed="false">Показать</button>
+    </div>
+    <label class="remember"><input id="keep" type="checkbox" checked> Запомнить на этом устройстве</label>
+    <button id="enter">Войти в город</button>
+    <p id="error" role="alert"></p>
+  </form>
+</div>
+
+<main hidden>
+  <div id="top">
+    <div id="title">
+      <h1>Город, где сбылись мечты</h1>
+      <p>Каждый житель — в роли своей детской мечты</p>
+    </div>
+    <div id="pan"><div id="stage"><img id="city" alt="Зимний вечерний город с жителями"></div></div>
+    <p id="hint">Листайте город вбок и нажимайте на жителей.</p>
+  </div>
+  <section id="list" aria-label="Все жители">
+    <div class="search">
+      <label for="find">Найти жителя</label>
+      <input id="find" type="search" placeholder="Имя, роль или должность" autocomplete="off">
+    </div>
+    <div id="groups"></div>
+    <p id="none" hidden>Такого жителя не нашлось. Попробуйте только имя или часть слова.</p>
+  </section>
+  <footer><button id="leave" type="button">Выйти и забыть пароль на этом устройстве</button></footer>
+</main>
+
+<dialog aria-labelledby="name">
+  <button id="close" type="button" aria-label="Закрыть">×</button>
+  <div id="card">
+    <div id="pic"><img alt=""></div>
+    <div id="info">
+      <div id="text" tabindex="-1">
+        <h2 id="name"></h2>
+        <p class="role"></p>
+        <p class="job"></p>
+        <p class="story"></p>
+        <p class="en" lang="en"></p>
+      </div>
+      <div id="nav">
+        <button id="prev" type="button">← Назад</button>
+        <button id="next" type="button">Дальше →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const $ = (s, root = document) => root.querySelector(s);
+const STORE = "city-key";
+const store = {  // в приватном окне хранилище бывает запрещено
+  get() { try { return localStorage.getItem(STORE); } catch { return null; } },
+  set(v) { try { v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch {} },
+};
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const base64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const fold = s => s.toLowerCase().replaceAll("ё", "е");
+const normalize = s => (fold(s).match(/[0-9a-zа-я]+/g) || []).join(" ");
+
+const loading = {};
+function load(name) {
+  return loading[name] ??= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = name + ".js";
+    s.onload = () => ok(window.__city[name]);
+    s.onerror = () => { delete loading[name]; s.remove(); fail(new Error("load")); };
+    document.head.append(s);
+  });
+}
+async function deriveKey(password) {
+  const { salt, iter } = await load("core");
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(normalize(password)), "PBKDF2", false, ["deriveBits"]);
+  return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(salt), iterations: iter }, raw, 256);
+}
+async function open(name, keyBits) {
+  const box = await load(name);
+  const key = await crypto.subtle.importKey("raw", keyBits, "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: bytes(box.iv), additionalData: new TextEncoder().encode(name) }, key, bytes(box.data));
+  const size = new DataView(plain).getUint32(0);
+  const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(plain, 4, size)));
+  meta.urls = meta.blobs.map(([at, len]) =>
+    URL.createObjectURL(new Blob([new Uint8Array(plain, 4 + size + at, len)], { type: "image/webp" })));
+  return meta;
+}
+
+let people = [], groups = [], figures = [], shown = [], current = 0;
+
+async function enter(keyBits) {
+  const core = await open("core", keyBits);
+  people = core.people; groups = core.groups;
+  $("#city").src = core.urls[0];
+  await Promise.race([  // в фоновой вкладке decode() может ждать бесконечно
+    $("#city").decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]);
+  build();
+  $("main").hidden = false;
+  $("#gate").classList.add("open");
+  setTimeout(() => { $("#gate").hidden = true; }, 1100);
+  const pan = $("#pan");
+  pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+  open("figures", keyBits).then(f => {
+    figures = f.urls;
+    document.querySelectorAll(".who img").forEach((img, i) => { img.src = figures[i]; });
+    if ($("dialog").open) $("#pic img").src = figures[current];
+  }).catch(() => {});  // без фигурок город и карточки всё равно работают
+}
+
+function build() {
+  const stage = $("#stage"), W = 1672, H = 941;
+  stage.querySelectorAll(".who").forEach(el => el.remove());
+  people.forEach((p, i) => {
+    const [x, y, w, h] = p.box, el = document.createElement("button");
+    el.type = "button"; el.className = "who";
+    if (x < W * .08) el.classList.add("left");
+    if (x + w > W * .92) el.classList.add("right");
+    el.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;--c:${groups[p.group].color}`;
+    const img = document.createElement("img"), tag = document.createElement("span");
+    img.alt = ""; img.draggable = false; tag.textContent = p.name;
+    el.append(img, tag);
+    el.onclick = () => show(i, people.map((_, n) => n));
+    stage.append(el);
+  });
+  list("");
+}
+
+function list(query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const found = people.map((p, i) => i).filter(i => {
+    const p = people[i], hay = fold(`${p.name} ${p.role} ${p.job} ${groups[p.group].name}`);
+    return words.every(w => hay.includes(w));
+  });
+  $("#groups").replaceChildren(...groups.map((g, n) => {
+    const mine = found.filter(i => people[i].group === n);
+    if (!mine.length) return "";
+    const box = document.createElement("div"), h = document.createElement("h2"), ul = document.createElement("ul");
+    box.style.setProperty("--c", g.color); h.textContent = g.name;
+    ul.append(...mine.map(i => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      const name = document.createElement("b"), role = document.createElement("small");
+      name.textContent = people[i].name; role.textContent = people[i].role;
+      b.type = "button"; b.append(name, role); b.onclick = () => show(i, found);
+      li.append(b);
+      return li;
+    }));
+    box.append(h, ul);
+    return box;
+  }));
+  $("#none").hidden = found.length > 0;
+}
+
+function show(i, order) {
+  current = i; shown = order;
+  const p = people[i], d = $("dialog"), pic = $("#pic img");
+  d.style.setProperty("--c", groups[p.group].color);
+  $("#name").textContent = p.name;
+  $("#text .role").textContent = p.role;
+  $("#text .job").textContent = `${p.job}. ${groups[p.group].name}`;
+  $("#text .story").textContent = p.story;
+  $("#text .en").textContent = p.story_en || "";
+  $("#text .en").hidden = !p.story_en;
+  if (figures[i]) pic.src = figures[i]; else pic.removeAttribute("src");
+  $("#nav").hidden = shown.length < 2;
+  $("#text").scrollTop = 0;
+  if (!d.open) d.showModal();
+}
+const step = n => show(shown[(shown.indexOf(current) + n + shown.length) % shown.length], shown);
+
+$("#prev").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+$("#close").onclick = () => $("dialog").close();
+$("dialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("dialog").addEventListener("keydown", e => {
+  if (shown.length < 2) return;
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+$("#find").addEventListener("input", e => list(e.target.value));
+$("#leave").onclick = () => { store.set(null); location.reload(); };
+$("#show").onclick = e => {
+  const on = $("#pass").type === "password";
+  $("#pass").type = on ? "text" : "password";
+  e.target.textContent = on ? "Скрыть" : "Показать";
+  e.target.setAttribute("aria-pressed", on);
+};
+
+function busy(on) {
+  $("#enter").disabled = on;
+  $("#enter").textContent = on ? "Открываем город…" : "Войти в город";
+}
+$("#gate form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#error").textContent = "";
+  busy(true);
+  try {
+    if (!window.crypto?.subtle) throw new Error("old");
+    const key = await deriveKey($("#pass").value);
+    await enter(key);
+    if ($("#keep").checked) store.set(base64(key));
+    $("#pass").value = "";
+  } catch (err) {
+    $("#error").textContent =
+      err.message === "load" ? "Город не загрузился. Проверьте интернет и попробуйте ещё раз." :
+      err.message === "old" ? "Этот браузер не умеет открывать город. Попробуйте Chrome или Safari." :
+      err.name === "OperationError" ? "Пароль не подошёл. Проверьте слова и попробуйте ещё раз." :
+      "Что-то сломалось. Обновите страницу и попробуйте ещё раз.";
+    busy(false);
+    $("#pass").select();
+  }
+});
+
+(async () => {
+  load("core").catch(() => {});
+  const saved = store.get();
+  if (!saved) return $("#pass").focus({ preventScroll: true });
+  $("#gate").classList.add("known");  // вход запомнен: форму не показываем
+  try { await enter(bytes(saved)); }
+  catch (err) {
+    if (err.name === "OperationError") store.set(null);  // пароль сменили
+    $("#gate").classList.remove("known");
+  }
+})();
+</script>
+</body>
+</html>
