@@ -195,7 +195,6 @@ const store = {  // в приватном окне хранилище бывае
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const base64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const fold = s => s.toLowerCase().replaceAll("ё", "е");
-const normalize = s => (fold(s).match(/[0-9a-zа-я]+/g) || []).join(" ");
 
 const loading = {};
 function load(name) {
@@ -209,7 +208,7 @@ function load(name) {
 }
 async function deriveKey(password) {
   const { salt, iter } = await load("core");
-  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(normalize(password)), "PBKDF2", false, ["deriveBits"]);
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
   return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(salt), iterations: iter }, raw, 256);
 }
 async function open(name, keyBits) {
@@ -341,7 +340,7 @@ $("#gate form").addEventListener("submit", async e => {
     $("#error").textContent =
       err.message === "load" ? "Город не загрузился. Проверьте интернет и попробуйте ещё раз." :
       err.message === "old" ? "Этот браузер не умеет открывать город. Попробуйте Chrome или Safari." :
-      err.name === "OperationError" ? "Пароль не подошёл. Проверьте слова и попробуйте ещё раз." :
+      err.name === "OperationError" ? "Пароль не подошёл. Проверьте большие и маленькие буквы или скопируйте его из сообщения." :
       "Что-то сломалось. Обновите страницу и попробуйте ещё раз.";
     busy(false);
     $("#pass").select();
